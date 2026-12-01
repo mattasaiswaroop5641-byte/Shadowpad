@@ -41,14 +41,34 @@ let typingTimeout;
 let isDecryptionFailed = false;
 let shadowRatchet = null; // Instance of our Double Ratchet
 
-// --- ShadowRatchet: WhatsApp-Level Symmetric Ratchet ---
+const ICONS = {
+    eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+    users: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    fileText: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
+    file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>',
+    link: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    save: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+    lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    loader: '<svg class="spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>',
+    arrowUp: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+    ban: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
+    sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M19 3v4"/><path d="M21 5h-4"/></svg>'
+};
+
+
 class ShadowRatchet {
     constructor() {
         this.chainKey = null;
-        this.rootKey = null; // The Root Key (RK) for the Diffie-Hellman chain
+        this.rootKey = null; 
         this.step = 0;
         this.salt = null;
-        this.dhPair = null; // Stores our ECDH Key Pair
     }
 
     // 1. Initialization: PBKDF2 (100,000 iterations)
@@ -120,57 +140,7 @@ class ShadowRatchet {
         return messageKey;
     }
 
-    // --- Double Ratchet: Diffie-Hellman Extensions ---
-
-    // 5. Generate Ephemeral Key Pair (ECDH P-256)
-    async generateDH() {
-        this.dhPair = await window.crypto.subtle.generateKey(
-            { name: "ECDH", namedCurve: "P-256" },
-            true,
-            ["deriveBits"]
-        );
-        // Return raw public key to send to peer
-        return await window.crypto.subtle.exportKey("raw", this.dhPair.publicKey);
-    }
-
-    // 6. Compute Shared Secret (DHE)
-    async computeDH(theirPubRaw) {
-        const theirPub = await window.crypto.subtle.importKey(
-            "raw", 
-            theirPubRaw, 
-            { name: "ECDH", namedCurve: "P-256" }, 
-            false, 
-            []
-        );
-        
-        return window.crypto.subtle.deriveBits(
-            { name: "ECDH", public: theirPub },
-            this.dhPair.privateKey,
-            256
-        );
-    }
-
-    // 7. The "Root" Ratchet: Updates Root Key based on DH output
-    async rootRatchet(theirPubRaw) {
-        const dhSecret = await this.computeDH(theirPubRaw);
-        
-        const rawRoot = await window.crypto.subtle.exportKey("raw", this.rootKey);
-        const rootKeyMaterial = await window.crypto.subtle.importKey("raw", rawRoot, { name: "HKDF" }, false, ["deriveKey"]);
-
-        this.rootKey = await window.crypto.subtle.deriveKey(
-            { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(dhSecret), info: new TextEncoder().encode("ROOT") },
-            rootKeyMaterial, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]
-        );
-
-        this.chainKey = await window.crypto.subtle.deriveKey(
-            { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(dhSecret), info: new TextEncoder().encode("CHAIN") },
-            rootKeyMaterial, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]
-        );
-        
-        this.step = 0;
-    }
-
-    async encrypt(text) {
+    async encrypt(text, authorId = 'Anonymous') {
         const messageKey = await this.turn(); // Turn ratchet
         const iv = window.crypto.getRandomValues(new Uint8Array(12));
         const ciphertext = await window.crypto.subtle.encrypt(
@@ -184,7 +154,8 @@ class ShadowRatchet {
             ciphertext: this.buf2hex(ciphertext),
             iv: this.buf2hex(iv),
             salt: this.buf2hex(this.salt),
-            step: this.step
+            step: this.step,
+            author: authorId // 🕵️ User Metadata for auditing
         });
 
         return payload;
@@ -200,8 +171,33 @@ class ShadowRatchet {
 }
 
 // --- Theme Initialization ---
-const savedTheme = localStorage.getItem('theme') || 'dark';
+const savedTheme = localStorage.getItem('theme') || 'light';
 document.documentElement.setAttribute('data-theme', savedTheme);
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+
+    const themeSwitch = document.getElementById('theme-toggle-switch');
+    if (themeSwitch) themeSwitch.checked = theme === 'light';
+
+    const authToggle = document.getElementById('auth-theme-toggle');
+    if (authToggle) {
+        const iconSpan = authToggle.querySelector('.theme-toggle-icon');
+        const labelSpan = authToggle.querySelector('.theme-toggle-label');
+        if (iconSpan) iconSpan.innerHTML = theme === 'light' ? ICONS.moon : ICONS.sun;
+        if (labelSpan) labelSpan.textContent = theme === 'light' ? 'Dark Mode' : 'Light Mode';
+    }
+}
+
+const authThemeToggle = document.getElementById('auth-theme-toggle');
+if (authThemeToggle) {
+    authThemeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(current === 'light' ? 'dark' : 'light');
+    });
+}
+applyTheme(savedTheme);
 
 // --- Inject Settings Modal ---
 function injectSettingsModal() {
@@ -222,8 +218,8 @@ function injectSettingsModal() {
                 </div>
             </div>
             <div class="input-group" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
-                <label style="color: var(--primary-color); margin-bottom: 0.5rem; display: block;">🛡️ Security Audit</label>
-                <button id="verify-ratchet-btn" class="btn" style="width:100%; background: rgba(74, 222, 128, 0.1); color: #4ade80; border: 1px solid #4ade80;">Verify Encryption</button>
+                <label style="color: var(--gold-text); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px;">${ICONS.shield} Security Audit</label>
+                <button id="verify-ratchet-btn" class="btn" style="width:100%; background: var(--success-bg); color: var(--success-color); border: 1px solid var(--success-border);">Verify Encryption</button>
             </div>
         </div>
     </div>`;
@@ -234,13 +230,11 @@ function injectSettingsModal() {
     const modal = document.getElementById('settings-modal');
 
     // Set initial state
-    themeSwitch.checked = document.documentElement.getAttribute('data-theme') === 'light';
+    themeSwitch.checked = (document.documentElement.getAttribute('data-theme') || 'light') === 'light';
 
     // Handle Toggle
     themeSwitch.addEventListener('change', (e) => {
-        const next = e.target.checked ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
+        applyTheme(e.target.checked ? 'light' : 'dark');
     });
 
     // Handle Close
@@ -284,14 +278,16 @@ injectSettingsModal();
 // --- Password Visibility Toggle ---
 // Use event delegation to handle existing and dynamically injected forms
 document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('toggle-password')) {
+    const btn = e.target.closest('.toggle-password');
+    if (btn) {
         e.preventDefault();
-        const btn = e.target;
         const input = btn.previousElementSibling;
         if (input && (input.type === 'password' || input.type === 'text')) {
             const isPass = input.type === 'password';
             input.type = isPass ? 'text' : 'password';
-            btn.textContent = isPass ? '🙈' : '👁️';
+            btn.innerHTML = isPass ? ICONS.eyeOff : ICONS.eye;
+            btn.setAttribute('aria-label', isPass ? 'Hide password' : 'Show password');
+            btn.title = isPass ? 'Hide password' : 'Show password';
         }
     }
 });
@@ -305,11 +301,11 @@ function setupToolbar() {
     actionsDiv.className = 'nav-actions';
     
     const tools = [
-        { icon: '🔗', title: 'Copy Room Link', action: () => {
+        { icon: `${ICONS.link} <span class="btn-label">Copy Link</span>`, title: 'Copy Room Link', action: () => {
             const link = `${window.location.origin}?room=${currentRoomId}`;
             navigator.clipboard.writeText(link).then(() => alert('Room Link copied!'));
         }},
-        { icon: '⚙️', title: 'Settings', action: () => {
+        { icon: `${ICONS.settings} <span class="btn-label">Settings</span>`, title: 'Settings', action: () => {
             document.getElementById('settings-modal').classList.add('active');
         }}
     ];
@@ -318,10 +314,10 @@ function setupToolbar() {
     const saveBtn = document.createElement('button');
     saveBtn.className = 'nav-btn';
     saveBtn.id = 'encrypted-save-btn';
-    saveBtn.innerHTML = '💾';
+    saveBtn.innerHTML = `${ICONS.save} <span class="btn-label">Save</span>`;
     saveBtn.title = 'Save to Database';
     saveBtn.style.display = 'none';
-    saveBtn.style.color = '#4ade80';
+    saveBtn.style.color = 'var(--success-color)';
     saveBtn.onclick = handleEncryptedSave;
     actionsDiv.appendChild(saveBtn);
 
@@ -329,21 +325,21 @@ function setupToolbar() {
     const exitBtn = document.createElement('button');
     exitBtn.className = 'nav-btn';
     exitBtn.id = 'encrypted-exit-btn';
-    exitBtn.innerHTML = '🔒';
+    exitBtn.innerHTML = `${ICONS.lock} <span class="btn-label">Save &amp; Exit</span>`;
     exitBtn.title = 'Sync & Destroy (Encrypted Exit)';
     exitBtn.style.display = 'none';
-    exitBtn.style.color = '#fbbf24';
+    exitBtn.style.color = 'var(--gold-text)';
     exitBtn.onclick = handleEncryptedExit;
     actionsDiv.appendChild(exitBtn);
 
     // Delete Pad Button (Hidden by default, shown in Pad Mode)
     const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'nav-btn';
+    deleteBtn.className = 'nav-btn danger';
     deleteBtn.id = 'delete-pad-btn';
-    deleteBtn.innerHTML = '🗑️';
+    deleteBtn.innerHTML = `${ICONS.trash} <span class="btn-label">Delete</span>`;
     deleteBtn.title = 'Delete Pad Forever';
     deleteBtn.style.display = 'none';
-    deleteBtn.style.color = '#ef4444';
+    deleteBtn.style.color = 'var(--danger-color)';
     deleteBtn.onclick = handleDeletePad;
     actionsDiv.appendChild(deleteBtn);
 
@@ -372,12 +368,12 @@ async function handleEncryptedSave() {
 
     const btn = document.getElementById('encrypted-save-btn');
     const originalContent = btn.innerHTML;
-    btn.innerHTML = '⏳';
+    btn.innerHTML = `${ICONS.loader} <span class="btn-label">Saving...</span>`;
     btn.disabled = true;
 
     try {
         // 1. Ratchet & Encrypt
-        const encryptedPayload = await shadowRatchet.encrypt(editor.value);
+        const encryptedPayload = await shadowRatchet.encrypt(editor.value, socket.id);
         
         // 2. Send to backend (MongoDB) via API
         const response = await fetch('/api/save-pad', {
@@ -389,7 +385,7 @@ async function handleEncryptedSave() {
         if (!response.ok) throw new Error('Failed to save to database');
 
         // 3. Visual Feedback
-        btn.innerHTML = '✅';
+        btn.innerHTML = `${ICONS.check} <span class="btn-label">Saved</span>`;
         setTimeout(() => {
             btn.innerHTML = originalContent;
             btn.disabled = false;
@@ -413,12 +409,12 @@ async function handleEncryptedExit() {
 
     const btn = document.getElementById('encrypted-exit-btn');
     const originalContent = btn.innerHTML;
-    btn.innerHTML = '⏳';
+    btn.innerHTML = `${ICONS.loader} <span class="btn-label">Saving...</span>`;
     btn.disabled = true;
 
     try {
         // 1. Ratchet & Encrypt
-        const encryptedPayload = await shadowRatchet.encrypt(editor.value);
+        const encryptedPayload = await shadowRatchet.encrypt(editor.value, socket.id);
         
         // 2. Send to backend (MongoDB) via API
         const response = await fetch('/api/save-pad', {
@@ -480,8 +476,8 @@ function injectStyleSwitcher() {
     // 1. Inject Switcher UI
     const switcherHtml = `
         <div class="style-switcher">
-            <button class="style-btn active" data-style="room">👥 Room Style</button>
-            <button class="style-btn" data-style="pad">📝 Notepad</button>
+            <button type="button" class="style-btn active" data-style="room">${ICONS.users} <span>Room Style</span></button>
+            <button type="button" class="style-btn" data-style="pad">${ICONS.fileText} <span>Notepad</span></button>
         </div>
     `;
     authCard.insertAdjacentHTML('afterbegin', switcherHtml);
@@ -497,13 +493,13 @@ function injectStyleSwitcher() {
                 <label>Password</label>
                 <div class="password-wrapper">
                     <input type="password" id="pad-password" placeholder="Enter password" pattern="^\\S+$" title="Password cannot contain spaces" required>
-                    <button type="button" class="toggle-password">👁️</button>
+                    <button type="button" class="toggle-password" aria-label="Show password" title="Show password">${ICONS.eye}</button>
                 </div>
             </div>
             <div class="input-group">
                 <label style="display:flex; justify-content:space-between;">
                     <span>Max Users</span>
-                    <span id="pad-max-users-val" style="color:var(--primary-color); font-weight:bold;">20</span>
+                    <span id="pad-max-users-val" style="color:var(--gold-text); font-weight:bold;">20</span>
                 </label>
                 <input type="range" id="pad-max-users" min="2" max="100" value="20" style="width:100%; margin-top:12px;">
             </div>
@@ -679,7 +675,7 @@ async function enterRoom(id, name, content, users, isHost, files, permissions, m
         if (!document.querySelector('.lock-status')) {
             const lock = document.createElement('span');
             lock.className = 'lock-status';
-            lock.innerHTML = '🔒';
+            lock.innerHTML = ICONS.lock;
             lock.title = 'End-to-End Encrypted';
             roomNameDisplay.appendChild(lock);
         }
@@ -770,6 +766,18 @@ socket.on('you-are-host', () => {
     alert("You are now the host of this room.");
 });
 
+// Helper function to prevent XSS
+function escapeHTML(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+    }[tag]));
+}
+
 // Handle User List Updates
 function updateUserList(users) {
     userList.innerHTML = ''; // Clear current list
@@ -788,31 +796,31 @@ function updateUserList(users) {
     }
 
     users.forEach(user => {
-        const userInitial = user.name.charAt(0).toUpperCase();
+        const userInitial = escapeHTML(user.name.charAt(0).toUpperCase());
         const li = document.createElement('li');
         li.className = 'user-item';
         li.dataset.userId = user.id;
         
-        const hostBadge = user.isHost ? '<span class="user-tag host" title="Host">👑</span>' : '';
+        const hostBadge = user.isHost ? '<span class="user-tag host" title="Host">Host</span>' : '';
         const youBadge = user.id === socket.id ? '<span class="user-tag">(You)</span>' : '';
         
         // Add Make Host button if I am host and this user is not me
         // Also add Permission Toggles
         const promoteBtn = (isMeHost && !user.isHost) 
-            ? `<button class="user-action-btn promote-btn" data-id="${user.id}" title="Make Host">⬆️</button>` 
+            ? `<button class="user-action-btn promote-btn" data-id="${user.id}" title="Make Host">${ICONS.arrowUp}<span>Host</span></button>` 
             : '';
         
         const kickBtn = (isMeHost && !user.isHost)
-            ? `<button class="user-action-btn kick-btn" data-id="${user.id}" title="Kick User">🚫</button>`
+            ? `<button class="user-action-btn kick-btn" data-id="${user.id}" title="Kick User">${ICONS.ban}<span>Kick</span></button>`
             : '';
         
         let permControls = '';
         if (isMeHost && !user.isHost && user.permissions) {
             permControls = `
                 <div class="user-perms">
-                    <button class="perm-btn ${user.permissions.allowEdit ? 'on' : 'off'}" data-action="toggle-perm" data-perm="allowEdit" data-id="${user.id}" title="Edit">✏️</button>
-                    <button class="perm-btn ${user.permissions.allowUpload ? 'on' : 'off'}" data-action="toggle-perm" data-perm="allowUpload" data-id="${user.id}" title="Upload">📤</button>
-                    <button class="perm-btn ${user.permissions.allowDelete ? 'on' : 'off'}" data-action="toggle-perm" data-perm="allowDelete" data-id="${user.id}" title="Delete">🗑️</button>
+                    <button class="perm-btn ${user.permissions.allowEdit ? 'on' : 'off'}" data-action="toggle-perm" data-perm="allowEdit" data-id="${user.id}" title="Toggle Edit">Edit</button>
+                    <button class="perm-btn ${user.permissions.allowUpload ? 'on' : 'off'}" data-action="toggle-perm" data-perm="allowUpload" data-id="${user.id}" title="Toggle Upload">Upload</button>
+                    <button class="perm-btn ${user.permissions.allowDelete ? 'on' : 'off'}" data-action="toggle-perm" data-perm="allowDelete" data-id="${user.id}" title="Toggle Delete">Delete</button>
                 </div>
             `;
         }
@@ -820,7 +828,7 @@ function updateUserList(users) {
         li.innerHTML = `
             <div class="user-info-row">
                 <div class="user-avatar">${userInitial}</div>
-                <span class="user-name">${user.name}</span>
+                <span class="user-name">${escapeHTML(user.name)}</span>
                 ${hostBadge} ${youBadge}
             </div>
             <div class="user-actions-row">
@@ -929,14 +937,14 @@ function updateFileList(files) {
         li.className = 'file-item';
         li.dataset.fileId = file.id;
         li.innerHTML = `
-            <span class="file-icon">📄</span>
+            <span class="file-icon">${ICONS.file}</span>
             <div class="file-info">
-                <span class="file-name" title="${file.name}">${file.name}</span>
+                <span class="file-name" title="${escapeHTML(file.name)}">${escapeHTML(file.name)}</span>
                 <span class="file-size">${(file.size / 1024).toFixed(1)} KB</span>
             </div>
             <div class="file-actions">
-                <button class="file-action-btn" data-action="download" title="Download">📥</button>
-                <button class="file-action-btn danger" data-action="delete" title="Delete">🗑️</button>
+                <button class="file-action-btn" data-action="download" title="Download">${ICONS.download}</button>
+                <button class="file-action-btn danger" data-action="delete" title="Delete">${ICONS.trash}</button>
             </div>
         `;
         fileList.appendChild(li);
@@ -1070,8 +1078,9 @@ socket.on('text-synced', (content) => {
 
 // Handle File Actions (Download & Delete)
 fileList.addEventListener('click', (e) => {
-    if (e.target.matches('.file-action-btn[data-action="download"]')) {
-        const fileItem = e.target.closest('.file-item');
+    const downloadBtn = e.target.closest('.file-action-btn[data-action="download"]');
+    if (downloadBtn) {
+        const fileItem = downloadBtn.closest('.file-item');
         const fileId = fileItem.dataset.fileId;
         const fileToDownload = roomFiles.find(f => f.id === fileId);
 
@@ -1086,8 +1095,9 @@ fileList.addEventListener('click', (e) => {
         }
     }
 
-    if (e.target.matches('.file-action-btn[data-action="delete"]')) {
-        const fileItem = e.target.closest('.file-item');
+    const deleteBtn = e.target.closest('.file-action-btn[data-action="delete"]');
+    if (deleteBtn) {
+        const fileItem = deleteBtn.closest('.file-item');
         const fileId = fileItem.dataset.fileId;
         if(confirm('Delete this file?')) {
             socket.emit('delete-file', { roomId: currentRoomId, fileId });

@@ -96,6 +96,16 @@
         -webkit-overflow-scrolling: touch;
     }
 
+    .nav-btn,
+    .tool-btn {
+        padding: 0 10px;
+    }
+
+    .nav-btn .btn-label,
+    .tool-btn .btn-label {
+        display: none;
+    }
+
     #main-editor {
         padding: var(--space-md);
         font-size: 16px;
@@ -199,10 +209,15 @@
 
 /* Host Permissions & Badges */
 .user-tag.host {
-    background: transparent;
-    font-size: 1.2em;
-    padding: 0 4px;
-    border: none;
+    background: var(--gold-bg);
+    color: var(--gold-text);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--gold-border);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
 /* Hide permissions panel by default (for participants) */
@@ -235,7 +250,11 @@ body.is-host #permissions-panel {
 }
 
 .file-icon {
-    font-size: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
 }
 
 .file-info {
@@ -258,25 +277,35 @@ body.is-host #permissions-panel {
 }
 
 .file-action-btn {
-    background: none;
-    border: none;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
     cursor: pointer;
-    font-size: 1.2rem;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--text-muted);
-    padding: var(--space-xs);
+    transition: all 0.2s;
 }
 
 .file-action-btn:hover {
-    color: var(--primary-color);
+    color: var(--gold-text);
+    border-color: var(--gold-color);
+    background: var(--gold-bg);
 }
 
 .file-actions {
     display: flex;
     align-items: center;
+    gap: 6px;
 }
 
 .file-action-btn.danger:hover {
-    color: var(--color-accent-danger, #ff3366);
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+    background: var(--danger-bg);
 }
 
 /* Hide delete buttons for non-hosts when disabled */

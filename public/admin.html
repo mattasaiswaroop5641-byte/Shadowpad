@@ -6,55 +6,63 @@
     <title>ShadowPad Admin</title>
     <link rel="stylesheet" href="src/css/main.css">
     <style>
-        body { overflow: auto; padding: 2rem; background-color: #0f172a; color: #fff; }
+        body {
+            overflow: auto;
+            padding: 2rem;
+            background: radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+                        radial-gradient(circle at 82% 78%, rgba(6, 95, 70, 0.12) 0%, transparent 48%),
+                        linear-gradient(145deg, #f6faf8 0%, #e6efe9 100%);
+            color: #0f1714;
+            min-height: 100vh;
+        }
         .admin-container { max-width: 1000px; margin: 0 auto; }
         
-        h1 { margin-bottom: 0.5rem; color: #818cf8; }
-        p { color: #94a3b8; margin-bottom: 2rem; }
+        h1 { margin-bottom: 0.5rem; color: #0f1714; }
+        p { color: #4b5b54; margin-bottom: 2rem; }
 
-        table { width: 100%; border-collapse: collapse; background: rgba(30, 41, 59, 0.5); border-radius: 8px; overflow: hidden; }
-        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        th { background: rgba(30, 41, 59, 0.8); color: #818cf8; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
-        tr:hover { background: rgba(255,255,255,0.02); }
+        table { width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.66); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 16px 40px -12px rgba(6, 78, 59, 0.12); }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(6, 78, 59, 0.1); }
+        th { background: rgba(255, 255, 255, 0.45); color: #065f46; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
+        tr:hover { background: rgba(255, 255, 255, 0.55); }
 
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; background: #334155; color: #cbd5e1; font-family: monospace; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; background: rgba(255, 255, 255, 0.7); color: #0f1714; border: 1px solid rgba(6, 78, 59, 0.15); font-family: monospace; }
         
         .btn-danger { 
-            background: rgba(239, 68, 68, 0.1); 
-            color: #ef4444; 
-            border: 1px solid rgba(239, 68, 68, 0.2);
+            background: rgba(220, 38, 38, 0.08); 
+            color: #dc2626; 
+            border: 1px solid rgba(220, 38, 38, 0.28);
             padding: 6px 12px; 
-            border-radius: 6px; 
+            border-radius: 8px; 
             cursor: pointer; 
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+        .btn-danger:hover { background: rgba(220, 38, 38, 0.16); }
 
-        .empty-state { text-align: center; padding: 3rem; color: #64748b; font-style: italic; }
+        .empty-state { text-align: center; padding: 3rem; color: #4b5b54; font-style: italic; }
 
         /* Login Styles */
-        .login-container { max-width: 400px; margin: 100px auto; text-align: center; background: rgba(30, 41, 59, 0.5); padding: 2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); }
-        .login-input { width: 100%; padding: 12px; margin-bottom: 1rem; background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; color: white; border-radius: 8px; outline: none; }
-        .login-input:focus { border-color: #818cf8; }
-        .btn-primary { background: #6366f1; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
-        .btn-primary:hover { background: #818cf8; }
+        .login-container { max-width: 400px; margin: 100px auto; text-align: center; background: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.12) 100%), rgba(255, 255, 255, 0.65); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); padding: 2rem; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 20px 50px -12px rgba(6, 78, 59, 0.15); }
+        .login-input { width: 100%; padding: 12px; margin-bottom: 1rem; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(6, 78, 59, 0.15); color: #0f1714; border-radius: 10px; outline: none; transition: all 0.2s; }
+        .login-input:focus { border-color: #059669; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12); }
+        .btn-primary { background: #064e3b; color: #ffffff; padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; transition: all 0.2s; box-shadow: 0 4px 14px rgba(6, 78, 59, 0.22); }
+        .btn-primary:hover { background: #047857; transform: translateY(-1px); }
         #dashboard-view { display: none; }
-        .error-msg { color: #ef4444; margin-top: 1rem; font-size: 0.9rem; display: none; }
+        .error-msg { color: #dc2626; margin-top: 1rem; font-size: 0.9rem; display: none; }
 
         /* Stats Bar */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-        .stat-card { background: rgba(15, 23, 42, 0.6); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
-        .stat-label { color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: block; }
-        .stat-value { font-size: 2rem; font-weight: 800; color: white; }
-        .stat-value.green { color: #34d399; }
-        .stat-value.blue { color: #60a5fa; }
-        .stat-value.orange { color: #fbbf24; }
+        .stat-card { background: rgba(255, 255, 255, 0.66); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 30px -10px rgba(6, 78, 59, 0.1); }
+        .stat-label { color: #4b5b54; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: block; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: #0f1714; }
+        .stat-value.green { color: #15803d; }
+        .stat-value.blue { color: #065f46; }
+        .stat-value.orange { color: #059669; }
 
         /* Room Cards */
         .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
-        .room-card { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; }
-        .room-header { background: rgba(15, 23, 42, 0.6); padding: 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .room-title { font-weight: 700; color: #818cf8; font-family: monospace; font-size: 1.1rem; }
+        .room-card { background: rgba(255, 255, 255, 0.66); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 16px; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 30px -10px rgba(6, 78, 59, 0.1); }
+        .room-header { background: rgba(255, 255, 255, 0.45); padding: 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(6, 78, 59, 0.1); }
+        .room-title { font-weight: 700; color: #065f46; font-family: monospace; font-size: 1.1rem; }
         .room-users { list-style: none; padding: 0; margin: 0; }
         .room-users li { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s; }
         .room-users li:hover { background: rgba(255,255,255,0.02); }
@@ -68,10 +76,10 @@
 
     <!-- Login View -->
     <div id="login-view" class="login-container">
-        <h1>🔐 Admin Login</h1>
+        <h1>Admin Login</h1>
         <p>Enter admin secret to continue</p>
         <form id="login-form">
-            <input type="password" id="admin-secret" class="login-input" placeholder="Admin Secret" required>
+            <input type="password" id="admin-secret" class="login-input" placeholder="Admin Secret" autocomplete="off" required>
             <input type="text" id="mfa-token" class="login-input" placeholder="6-Digit MFA Code" maxlength="6" autocomplete="off" required>
             <button type="submit" class="btn-primary">Access Dashboard</button>
             <p id="login-error" class="error-msg"></p>
@@ -80,11 +88,19 @@
 
     <!-- Dashboard View -->
     <div id="dashboard-view" class="admin-container">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h1>🛡️ ShadowPad Admin</h1>
-            <button id="cleanup-btn" class="btn-danger" style="background: rgba(234, 179, 8, 0.1); color: #facc15; border-color: rgba(234, 179, 8, 0.2); margin-right: 10px;">🧹 Clean Old Data</button>
-            <button id="nuke-btn" class="btn-danger" style="background: rgba(220, 38, 38, 0.2); color: #fca5a5; border-color: rgba(220, 38, 38, 0.4); margin-right: 10px;">☢️ Drop DB</button>
-            <button id="logout-btn" class="btn-danger">Logout</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            <h1 style="margin: 0;">ShadowPad Admin</h1>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="cleanup-btn" class="btn-danger" style="background: rgba(234, 179, 8, 0.1); color: #facc15; border-color: rgba(234, 179, 8, 0.25); display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Clean Old Data
+                </button>
+                <button id="nuke-btn" class="btn-danger" style="background: rgba(220, 38, 38, 0.2); color: #fca5a5; border-color: rgba(220, 38, 38, 0.4); display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Drop DB
+                </button>
+                <button id="logout-btn" class="btn-danger">Logout</button>
+            </div>
         </div>
         
         <!-- Stats Dashboard -->
@@ -100,7 +116,7 @@
         </div>
 
         <div style="margin-bottom: 1rem;">
-            <input type="text" id="search-input" class="login-input" placeholder="🔍 Search Room ID..." style="width: 100%; max-width: 300px;">
+            <input type="text" id="search-input" class="login-input" placeholder="Search Room ID..." style="width: 100%; max-width: 300px;">
         </div>
 
         <div id="pagination-controls" style="margin-bottom: 1rem; display: flex; gap: 10px;">
@@ -126,16 +142,16 @@
 
     <!-- Active Users View -->
     <div id="active-view" class="admin-container" style="display:none; margin-top: 2rem;">
-        <h2>🟢 Active Sessions</h2>
+        <h2>Active Sessions</h2>
         
         <div style="margin-bottom: 3rem;">
-            <h3 style="color: #818cf8; border-bottom: 1px solid rgba(129, 140, 248, 0.2); padding-bottom: 10px; margin-bottom: 15px;">👥 Active Rooms</h3>
+            <h3 style="color: #065f46; border-bottom: 1px solid rgba(5, 150, 105, 0.25); padding-bottom: 10px; margin-bottom: 15px;">Active Rooms</h3>
             <div id="active-rooms-list" class="room-grid"></div>
             <p id="no-rooms-msg" class="empty-state" style="display:none; padding: 1rem;">No active rooms.</p>
         </div>
 
         <div>
-            <h3 style="color: #fbbf24; border-bottom: 1px solid rgba(251, 191, 36, 0.2); padding-bottom: 10px; margin-bottom: 15px;">📝 Active Notepads</h3>
+            <h3 style="color: #fbbf24; border-bottom: 1px solid rgba(251, 191, 36, 0.2); padding-bottom: 10px; margin-bottom: 15px;">Active Notepads</h3>
             <div id="active-notepads-list" class="room-grid"></div>
             <p id="no-notepads-msg" class="empty-state" style="display:none; padding: 1rem;">No active notepads.</p>
         </div>
@@ -363,7 +379,7 @@
                         return `
                         <div class="room-card">
                             <div class="room-header">
-                                <span class="room-title" style="color: ${room.type === 'notepad' ? '#fbbf24' : '#818cf8'}">${displayTitle}</span>
+                                <span class="room-title" style="color: ${room.type === 'notepad' ? '#059669' : '#064e3b'}">${displayTitle}</span>
                                 <span class="badge">${room.users.length} users</span>
                             </div>
                             <ul class="room-users">
